@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopMate — E-commerce Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff8f4; --panel:#ffffff; --ink:#2b2118; --ink-dim:#8a7a6c;
+    --accent:#ff6b4a; --accent-deep:#e5502f; --line:#f0e2d6; --bot-bubble:#fdf1e9; --user-bubble:#ff6b4a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); font-family:'Inter',sans-serif; color:var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;}
+  .app{width:100%; max-width:420px; height:86vh; max-height:700px; background:var(--panel); border-radius:22px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 40px 90px -30px rgba(43,33,24,0.25);}
+  .head{padding:20px 22px; background:linear-gradient(135deg,#ff6b4a,#ff9466); color:#fff; display:flex; align-items:center; gap:12px;}
+  .avatar{width:38px; height:38px; border-radius:50%; background:rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center; font-size:17px;}
+  .head h1{font-family:'Poppins',sans-serif; font-size:16px;}
+  .head p{font-size:11px; opacity:0.9;}
+  .chat-area{flex:1; overflow-y:auto; padding:18px 20px; display:flex; flex-direction:column; gap:12px;}
+  .msg{max-width:80%; padding:11px 15px; border-radius:14px; font-size:14px; line-height:1.5; animation:rise .25s ease;}
+  @keyframes rise{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+  .msg.bot{background:var(--bot-bubble); align-self:flex-start; border-bottom-left-radius:4px;}
+  .msg.user{background:var(--user-bubble); color:#fff; align-self:flex-end; border-bottom-right-radius:4px;}
+  .products{display:flex; flex-direction:column; gap:8px; margin-top:6px;}
+  .product-card{display:flex; gap:10px; background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px; align-items:center;}
+  .p-img{width:44px; height:44px; border-radius:8px; background:#ffe4d6; display:flex; align-items:center; justify-content:center; font-size:18px;}
+  .p-name{font-size:13px; font-weight:600;}
+  .p-price{font-size:12px; color:var(--accent-deep); font-weight:600;}
+  .qr{display:flex; flex-wrap:wrap; gap:8px; padding:0 20px 12px;}
+  .qr button{font-size:12px; padding:7px 12px; border-radius:20px; border:1px solid var(--accent); color:var(--accent-deep); background:#fff; cursor:pointer;}
+  .qr button:hover{background:var(--accent); color:#fff;}
+  .input-row{display:flex; gap:10px; padding:14px 16px; border-top:1px solid var(--line);}
+  .input-row input{flex:1; border:1px solid var(--line); border-radius:24px; padding:11px 15px; font-size:14px; outline:none;}
+  .input-row input:focus{border-color:var(--accent);}
+  .send-btn{width:42px; height:42px; border-radius:50%; border:none; background:var(--accent); color:#fff; font-size:15px; cursor:pointer;}
+  .typing{display:flex; gap:4px;}
+  .typing span{width:6px; height:6px; border-radius:50%; background:var(--accent); opacity:.5; animation:blink 1.2s infinite;}
+  .typing span:nth-child(2){animation-delay:.2s;} .typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes blink{0%,80%,100%{opacity:.3;} 40%{opacity:1;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head"><div class="avatar">🛍️</div><div><h1>ShopMate</h1><p>StyleHub Store · Online</p></div></div>
+  <div class="chat-area" id="chatArea">
+    <div class="msg bot">Hi! I'm ShopMate 🛍️ I can help you track orders, find products, or check return policy. What do you need?</div>
+  </div>
+  <div class="qr">
+    <button data-q="track order">📦 Track order</button>
+    <button data-q="return policy">↩️ Returns</button>
+    <button data-q="show sneakers">👟 Show sneakers</button>
+    <button data-q="discount">🏷️ Discounts</button>
+  </div>
+  <div class="input-row"><input id="userInput" placeholder="Ask me anything..."><button class="send-btn" id="sendBtn">➤</button></div>
+</div>
+<script>
+  const chatArea=document.getElementById('chatArea'), userInput=document.getElementById('userInput'), sendBtn=document.getElementById('sendBtn');
+  const products=[
+    {name:"Classic Runner Sneakers",price:"$59",icon:"👟"},
+    {name:"Everyday Tote Bag",price:"$34",icon:"👜"},
+    {name:"Cotton Hoodie",price:"$42",icon:"🧥"}
+  ];
+  const faq=[
+    {keys:['track','order','where is my'],answer:"Please share your order ID (e.g. #12345) and I'll check the status. Typically orders ship within 2-3 business days."},
+    {keys:['return','refund','exchange'],answer:"We offer free returns within 30 days of delivery. Items must be unused with original tags. Refunds are processed within 5-7 business days."},
+    {keys:['sneaker','shoe'],answer:"Here are our top sneakers:",products:true},
+    {keys:['discount','coupon','sale','offer'],answer:"🎉 Use code WELCOME10 for 10% off your first order! We also run seasonal sales — sign up for our newsletter to get notified."},
+    {keys:['shipping','delivery'],answer:"Standard shipping takes 3-5 business days and is free on orders over $50. Express shipping (1-2 days) is available for $9.99."},
+    {keys:['payment','pay'],answer:"We accept all major credit/debit cards, PayPal, and UPI. All payments are securely processed."},
+    {keys:['size','fit'],answer:"Check our Size Guide page for detailed measurements. If unsure, our sizes tend to run true-to-size."},
+    {keys:['contact','support','help'],answer:"You can reach our support team at support@stylehub.example or call +1-800-555-0199, Mon-Sat 9AM-6PM."}
+  ];
+  const fallback="I'm not sure about that — try asking about orders, returns, shipping, or products! Or contact support@stylehub.example.";
+  function addMessage(html,sender){const d=document.createElement('div'); d.className='msg '+sender; d.innerHTML=html; chatArea.appendChild(d); chatArea.scrollTop=chatArea.scrollHeight; return d;}
+  function showTyping(){const d=document.createElement('div'); d.className='msg bot'; d.id='ti'; d.innerHTML='<div class="typing"><span></span><span></span><span></span></div>'; chatArea.appendChild(d); chatArea.scrollTop=chatArea.scrollHeight;}
+  function removeTyping(){const t=document.getElementById('ti'); if(t) t.remove();}
+  function productsHtml(){return '<div class="products">'+products.map(p=>`<div class="product-card"><div class="p-img">${p.icon}</div><div><div class="p-name">${p.name}</div><div class="p-price">${p.price}</div></div></div>`).join('')+'</div>';}
+  function getAnswer(q){
+    q=q.toLowerCase();
+    for(const item of faq){ if(item.keys.some(k=>q.includes(k))) return item.answer+(item.products?productsHtml():''); }
+    return fallback;
+  }
+  function handle(text){
+    if(!text.trim())return;
+    addMessage(text,'user'); userInput.value='';
+    showTyping();
+    setTimeout(()=>{removeTyping(); addMessage(getAnswer(text),'bot');},600);
+  }
+  sendBtn.onclick=()=>handle(userInput.value);
+  userInput.addEventListener('keypress',e=>{if(e.key==='Enter')handle(userInput.value);});
+  document.querySelectorAll('.qr button').forEach(b=>b.addEventListener('click',()=>handle(b.dataset.q)));
+</script>
+</body>
+</html>
